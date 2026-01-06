@@ -8,6 +8,26 @@ if __name__ == "__main__":
 class World:
     world_array = Entity[][]
 
+    def __update():
+        for i in range(len(world_array)):
+            if #its alive
+                interact()
+
+    def __spawn(Entity e):
+        for i in range(len(world_array)):
+            if #get_spawn_another() is true for the entity:
+                #find spot and add it
+
+    def __remove(Entity e):
+        #iterate through 2d array:
+            #if found e, replace with null
+
+    def __draw():
+
+    def __tick():
+
+    
+
 class Entity:
     is_alive = True
     spawn_another = False
@@ -48,7 +68,7 @@ class Dinosaur(Entity):
     def __eat(Food f):
 
     def __take_damage(Asteroid a):
-        health -= a.
+        health -= a.size
 
 
 class Food(Entity):
