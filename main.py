@@ -1,5 +1,5 @@
 import random
-import os
+import os #only use to clear terminal (not for pygame though)
 import time
 
 if __name__ == "__main__":
@@ -20,11 +20,28 @@ class World:
                 if entity.get_status():
                     entity.interact()
 
+                if entity.spawn_another:
+                    spawn(entity)
+                    
+
+
     def __spawn(Entity e):
-        for i in range(len(world_array)):
-            for entity in range(len(world_array[i])):
-                if entity.get_spawn_another():
-                    #find spot and add it
+        spawned = False
+
+        while not spawned:
+            row = randint(0, len(world_array) - 1)
+            col = randint(0, len(world_array[0]) - 1)
+
+            if (world_array[row][col] == null):
+                new_obj = Entity()
+                world_array[row][col] = Entity()
+                spawned = True
+
+
+
+
+
+
 
     def __remove(Entity e):
         for i in range(len(world_array)):
@@ -33,6 +50,11 @@ class World:
                     world_array[i] = null
 
     def __draw():
+        cls()
+        for row in range(len(world_array)):
+            for entity in range(len(world_array[i])):
+                print(entity + " ")
+            print("\n")
 
     def __tick():
 
@@ -52,6 +74,11 @@ class Entity:
     def is_alive(self, bool b):
         self.is_alive = b
     
+    def _check_surroundings(Entity[][] arr):
+        surroundings = Entity[]
+
+        return surroundings
+    
     def interact(Entity[][] arr):
         return
     
@@ -62,6 +89,7 @@ class Entity:
     @spawn_another.setter
     def spawn_another(self, b):
         self.spawn_another = b
+
     
 
 
@@ -78,16 +106,17 @@ class Dinosaur(Entity):
         if random_num == 1:
             self.diet = "carnivore"
         else:
-            self.diet = "herbivore"
+            self.diet = "herbivore" 
 
     def __eat(Food f):
-        if hunger < 100:
-            hunger += f.nutritional_value
-        
-        if hunger > 100:
-            hunger = 100
+        if ((f.food_type == "meat" and self.diet == "carnivore") or (f.food_type == "plant" and self.diet == "herbivore")):
+            if hunger < 100:
+                hunger += f.nutritional_value
+            
+            if hunger > 100:
+                hunger = 100
 
-        f.get_eaten()
+            f.get_eaten()
 
         
     def __take_damage(Asteroid a):
@@ -136,6 +165,11 @@ class Asteroid(Entity):
     def __init__(self):
         self.size = random.randint(1, 5)
         super().__init__()
+
+    def interact(Entity[][] arr):
+        nearby_array = check_surroundings()
+        for entity in nearby_array:
+            if (entity)
 
     def get_destroyed():
         is_alive = False
