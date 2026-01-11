@@ -6,10 +6,9 @@ if __name__ == "__main__":
     run()
 
 class World:
-    #no instance variables here 
 
     def __init__(self):
-        world_array = Entity[][]
+        world_array = Entity[50][50] #make sure its not wrapping
 
 
     def run():
@@ -19,28 +18,47 @@ class World:
             for entity in range(len(world_array[i])):
                 if entity.get_status():
                     entity.interact()
+                else:
+                    remove(entity)
 
                 if entity.spawn_another:
                     spawn(entity)
                     
 
 
-    def __spawn(Entity e):
+    def __spawn(e: Entity):
         spawned = False
 
-        while not spawned:
-            row = randint(0, len(world_array) - 1)
-            col = randint(0, len(world_array[0]) - 1)
+        if isinstance(e, Dinosaur):
+            while not spawned:
+                row = randint(0, len(world_array) - 1)
+                col = randint(0, len(world_array[0]) - 1)
 
-            if (world_array[row][col] == null):
-                new_obj = Entity()
-                world_array[row][col] = Entity()
-                spawned = True
+                if (world_array[row][col] == null):
+                    new_obj = Dinosaur()
+                    world_array[row][col] = Dinosaur()
+                    spawned = True
+    
+        elif isinstance(e, Food):
+            while not spawned:
+                row = randint(0, len(world_array) - 1)
+                col = randint(0, len(world_array[0]) - 1)
 
+                if (world_array[row][col] == null):
+                    new_obj = Food()
+                    world_array[row][col] = Food()
+                    spawned = True
 
+        elif isinstance(e, Asteroid):
+            while not spawned:
+                row = randint(0, len(world_array) - 1)
+                col = randint(0, len(world_array[0]) - 1)
 
-
-
+                if (world_array[row][col] == null):
+                    new_obj = Asteroid()
+                    world_array[row][col] = Asteroid()
+                    spawned = True
+        
 
 
     def __remove(Entity e):
@@ -80,6 +98,7 @@ class Entity:
         return surroundings
     
     def interact(Entity[][] arr):
+        hunger -= 0.5
         return
     
     @property
@@ -120,7 +139,7 @@ class Dinosaur(Entity):
 
         
     def __take_damage(Asteroid a):
-        health -= a.size
+        health -= a.size * 10
         a.get_destroyed()
 
     def interact(Entity[][] arr)
