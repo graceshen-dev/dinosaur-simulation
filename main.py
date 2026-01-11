@@ -2,12 +2,76 @@ import random
 import os #only use to clear terminal (not for pygame though)
 import time
 
-if __name__ == "__main__":
-    run()
+
 
 def clear():
 	os.system('cls' if os.name == 'nt' else 'clear')
 
+#CHECK TO MAKE SURE NOT NULL/NONE
+class Entity:
+
+    def __init__(self):
+        self.is_alive = True
+        self.spawn_another = False
+
+    @property
+    def is_alive(self):
+        return self.is_alive
+    
+    @is_alive.setter
+    def is_alive(self, b):
+        self.is_alive = b
+    
+    def _check_surroundings(self, arr):
+        surroundings = []
+
+        for i in range(len(arr)):
+            for entity in range(len(arr[i])):
+                if entity == self: #
+                    row = i
+                    col = entity
+        
+        if arr[row + 1][col] is not None:
+            surroundings.append(arr[i + 1][entity])
+        
+        if arr[row - 1][col] is not None:
+            surroundings.append(arr[i + 1][entity])
+
+        if arr[row + 1][col - 1] is not None:
+            surroundings.append(arr[i + 1][entity])
+        
+        if arr[row][col - 1] is not None:
+            surroundings.append(arr[i + 1][entity])
+        
+        if arr[row - 1][col - 1] is not None:
+            surroundings.append(arr[i + 1][entity])
+        
+        if arr[row + 1][col + 1] is not None:
+            surroundings.append(arr[i + 1][entity])
+        
+        if arr[row][col + 1] is not None:
+            surroundings.append(arr[i + 1][entity])
+        
+        if arr[row - 1][col + 1] is not None:
+            surroundings.append(arr[i + 1][entity])
+
+        return surroundings
+    
+    def interact(self, arr):
+        surroundings = self._check_surroundings(arr)
+
+
+        return
+    
+    @property
+    def spawn_another(self):
+        return self.spawn_another
+    
+    @spawn_another.setter
+    def spawn_another(self, b):
+        self.spawn_another = b
+
+    
 class World:
 
     def __init__(self):
@@ -22,14 +86,16 @@ class World:
 
     def __update(self):
         for i in range(len(self.world_array)):
-            for entity in range(len(world_array[i])):
-                if entity.get_status():
-                    entity.interact()
-                else:
-                    self.__remove(entity)
+            for entity in range(len(self.world_array[i])):
+                if entity is not None: #null check!
+                    if entity.get_status():
+                        entity.interact()
+                    else:
+                        self.__remove(entity)
 
-                if entity.spawn_another:
-                    self.__spawn(entity)
+                    if entity.spawn_another:
+                        self.__spawn(entity)
+        self.__draw()
                     
 
 
@@ -42,7 +108,6 @@ class World:
                 col = random.randint(0, len(self.world_array[0]) - 1)
 
                 if (self.world_array[row][col] == None):
-                    new_obj = Dinosaur()
                     self.world_array[row][col] = Dinosaur()
                     spawned = True
     
@@ -52,7 +117,6 @@ class World:
                 col = random.randint(0, len(self.world_array[0]) - 1)
 
                 if (self.world_array[row][col] == None):
-                    new_obj = Food()
                     self.world_array[row][col] = Food()
                     spawned = True
 
@@ -62,61 +126,28 @@ class World:
                 col = random.randint(0, len(self.world_array[0]) - 1)
 
                 if (random.world_array[row][col] == None):
-                    new_obj = Asteroid()
                     random.world_array[row][col] = Asteroid()
                     spawned = True
         
 
-
-    def __remove(e: Entity):
+    def __remove(self, e: Entity):
         for i in range(len(self.world_array)):
             for entity in range(len(self.world_array[i])):
                 if entity == e: #
-                    self.world_array[i] = null
+                    self.world_array[i] = None
 
 
     def __draw(self):
+        #edit:
         clear()
         for row in range(len(self.world_array)):
-            for entity in range(len(self.world_array[i])):
+            for entity in range(len(self.world_array[row])):
                 print(entity + " ")
             print("\n")
 
     #def __tick():
 
-    
-class Entity:
 
-    def __init__(self):
-        is_alive = True
-        spawn_another = False
-
-    @property
-    def is_alive(self):
-        return self.is_alive
-    
-    @is_alive.setter
-    def is_alive(self, bool b):
-        self.is_alive = b
-    
-    def _check_surroundings(Entity[][] arr):
-        surroundings = Entity[]
-
-        return surroundings
-    
-    def interact(Entity[][] arr):
-        hunger -= 0.5
-        return
-    
-    @property
-    def spawn_another(self):
-        return self.spawn_another
-    
-    @spawn_another.setter
-    def spawn_another(self, b):
-        self.spawn_another = b
-
-    
 
 
 
@@ -154,6 +185,7 @@ class Dinosaur(Entity):
             is_alive = False
 
         #if theres enough hunger 
+        hunger -= 0.5
         
 
 
@@ -206,10 +238,13 @@ class Asteroid(Entity):
     def size(self):
         return self.size
     
-    def __land(Food f):
+    #def __land(Food f):
 
     
-        
+
+if __name__ == "__main__":
+    world = World()
+    world.run()
         
 
 # peepeepoopooo -celine
