@@ -5,79 +5,86 @@ import time
 if __name__ == "__main__":
     run()
 
+def clear():
+	os.system('cls' if os.name == 'nt' else 'clear')
+
 class World:
 
     def __init__(self):
-        world_array = Entity[50][50] #make sure its not wrapping
+        columns = 50
+        rows = 50
+        self.world_array = [[None for i in range(columns)] for j in range(rows)]
 
 
-    def run():
+    def run(self):
+        while True:
+            self.__draw()
 
-    def __update():
-        for i in range(len(world_array)):
+    def __update(self):
+        for i in range(len(self.world_array)):
             for entity in range(len(world_array[i])):
                 if entity.get_status():
                     entity.interact()
                 else:
-                    remove(entity)
+                    self.__remove(entity)
 
                 if entity.spawn_another:
-                    spawn(entity)
+                    self.__spawn(entity)
                     
 
 
-    def __spawn(e: Entity):
+    def __spawn(self, e: Entity):
         spawned = False
 
         if isinstance(e, Dinosaur):
             while not spawned:
-                row = randint(0, len(world_array) - 1)
-                col = randint(0, len(world_array[0]) - 1)
+                row = random.randint(0, len(self.world_array) - 1)
+                col = random.randint(0, len(self.world_array[0]) - 1)
 
-                if (world_array[row][col] == null):
+                if (self.world_array[row][col] == None):
                     new_obj = Dinosaur()
-                    world_array[row][col] = Dinosaur()
+                    self.world_array[row][col] = Dinosaur()
                     spawned = True
     
         elif isinstance(e, Food):
             while not spawned:
-                row = randint(0, len(world_array) - 1)
-                col = randint(0, len(world_array[0]) - 1)
+                row = random.randint(0, len(self.world_array) - 1)
+                col = random.randint(0, len(self.world_array[0]) - 1)
 
-                if (world_array[row][col] == null):
+                if (self.world_array[row][col] == None):
                     new_obj = Food()
-                    world_array[row][col] = Food()
+                    self.world_array[row][col] = Food()
                     spawned = True
 
         elif isinstance(e, Asteroid):
             while not spawned:
-                row = randint(0, len(world_array) - 1)
-                col = randint(0, len(world_array[0]) - 1)
+                row = random.randint(0, len(self.world_array) - 1)
+                col = random.randint(0, len(self.world_array[0]) - 1)
 
-                if (world_array[row][col] == null):
+                if (random.world_array[row][col] == None):
                     new_obj = Asteroid()
-                    world_array[row][col] = Asteroid()
+                    random.world_array[row][col] = Asteroid()
                     spawned = True
         
 
 
-    def __remove(Entity e):
-        for i in range(len(world_array)):
-            for entity in range(len(world_array[i])):
+    def __remove(e: Entity):
+        for i in range(len(self.world_array)):
+            for entity in range(len(self.world_array[i])):
                 if entity == e: #
-                    world_array[i] = null
+                    self.world_array[i] = null
 
-    def __draw():
-        cls()
-        for row in range(len(world_array)):
-            for entity in range(len(world_array[i])):
+
+    def __draw(self):
+        clear()
+        for row in range(len(self.world_array)):
+            for entity in range(len(self.world_array[i])):
                 print(entity + " ")
             print("\n")
 
-    def __tick():
+    #def __tick():
 
     
-
 class Entity:
 
     def __init__(self):
@@ -145,6 +152,8 @@ class Dinosaur(Entity):
     def interact(Entity[][] arr)
         if health <= 0 or hunger <= 0:
             is_alive = False
+
+        #if theres enough hunger 
         
 
 
