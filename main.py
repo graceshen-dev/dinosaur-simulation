@@ -11,90 +11,148 @@ def clear():
 class Entity:
 
     def __init__(self):
-        self.is_alive = True
-        self.spawn_another = False
+        self._is_alive = True
+        self._spawn_another = False
 
     @property
     def is_alive(self):
-        return self.is_alive
+        return self._is_alive
     
     @is_alive.setter
     def is_alive(self, b):
-        self.is_alive = b
+        self._is_alive = b
     
     def _check_surroundings(self, arr):
         surroundings = []
+        row = 0
+        col = 0
 
-        for i in range(len(arr)):
-            for entity in range(len(arr[i])):
-                if entity == self: #
-                    row = i
-                    col = entity
+        for row_index, row_data in enumerate(arr): #enumerate lets me get the index but also the value in the 2d arary
+            for col_index, entity in enumerate(row_data):
+                if entity == self:
+                    row = row_index
+                    col = col_index
         
-        if arr[row + 1][col] is not None:
-            surroundings.append(arr[i + 1][entity])
-        
-        if arr[row - 1][col] is not None:
-            surroundings.append(arr[i + 1][entity])
+        #recheck this logic
+        if row + 1 < len(arr):
+            surroundings.append([arr[row + 1][col], "S"])
 
-        if arr[row + 1][col - 1] is not None:
-            surroundings.append(arr[i + 1][entity])
+            #if col + 1 < len(arr[0]):
+                #surroundings.append(arr[row + 1][col + 1])
+
+            #if col - 1 > 0:
+                #surroundings.append(arr[row + 1][col - 1])
         
-        if arr[row][col - 1] is not None:
-            surroundings.append(arr[i + 1][entity])
+        if col + 1 < len(arr[0]):
+            surroundings.append([arr[row][col + 1], "E"])
+
+            #if row - 1 > 0:
+                #surroundings.append(arr[row - 1][col + 1])
+
+        if row - 1 >= 0:
+            surroundings.append([arr[row - 1][col], "N"])
+
+            #if col - 1 > 0:
+                #surroundings.append(arr[row - 1][col - 1])
+
+        if col - 1 >= 0:
+            surroundings.append([arr[row][col - 1], "W"])
         
-        if arr[row - 1][col - 1] is not None:
-            surroundings.append(arr[i + 1][entity])
-        
-        if arr[row + 1][col + 1] is not None:
-            surroundings.append(arr[i + 1][entity])
-        
-        if arr[row][col + 1] is not None:
-            surroundings.append(arr[i + 1][entity])
-        
-        if arr[row - 1][col + 1] is not None:
-            surroundings.append(arr[i + 1][entity])
 
         return surroundings
     
     def interact(self, arr):
         surroundings = self._check_surroundings(arr)
+        row = 0
+        col = 0
+
+        #copied from check surroundings
+        for row_index, row_data in enumerate(arr): #enumerate lets me get the index but also the value in the 2d arary
+            for col_index, entity in enumerate(row_data):
+                if entity == self:
+                    row = row_index
+                    col = col_index
+
+        free_spots = [s for s in surroundings if s[0] is None]
+
+        if free_spots: #has stuff
+            direction = random.choice(free_spots)[1]
+            arr[row][col] = None
+            if direction == "N":
+                arr[row - 1][col] = self
+            elif direction == "E":
+                arr[row][col + 1] = self
+            elif direction == "S":
+                arr[row + 1][col] = self
+            elif direction == "W":
+                arr[row][col - 1] = self
 
 
-        return
+        '''OLD (IM PRETTY SURE THIS WAS CAUSING THE ERROR)
+        can_move = False
+        for i in range(len(surroundings)):
+            if surroundings[i][0] is None:
+                can_move = True
+
+        if can_move:
+            moved = False
+            while not moved:
+                index = random.randint(0, len(surroundings) - 1)
+                
+                if (surroundings[index][0] == None):
+                    direction = surroundings[index][1]
+                    arr[row][col] = None
+                    if direction == "N":
+                        arr[row - 1][col] = self
+                    elif direction == "E":
+                        arr[row][col + 1] = self
+                    elif direction == "S":
+                        arr[row + 1][col] = self
+                    elif direction == "W":
+                        arr[row][col - 1] = self
+                    
+                    moved = True
+        '''
+        
     
     @property
     def spawn_another(self):
-        return self.spawn_another
+        return self._spawn_another
     
     @spawn_another.setter
     def spawn_another(self, b):
-        self.spawn_another = b
+        self._spawn_another = b
 
     
 class World:
 
     def __init__(self):
-        columns = 50
-        rows = 50
+        columns = 10
+        rows = 10
         self.world_array = [[None for i in range(columns)] for j in range(rows)]
+        self.world_array[0][0] = Dinosaur()
+        self.world_array[9][9] = Food()
+        self.world_array[5][5] = Asteroid()
+        #print(self.world_array) debugging
 
 
     def run(self):
         while True:
-            self.__draw()
+            self.__update()
 
     def __update(self):
-        for i in range(len(self.world_array)):
-            for entity in range(len(self.world_array[i])):
-                if entity is not None: #null check!
-                    if entity.get_status():
-                        entity.interact()
-                    else:
-                        self.__remove(entity)
+        entities_to_update = [entity for row in self.world_array for entity in row if entity is not None] #HELP MAKE IT SO THAT U DONT ACCIDENTALLY ITERATE OVER ONE TWICE
 
-                    if entity.spawn_another:
-                        self.__spawn(entity)
+        for entity in entities_to_update:
+            if entity.is_alive:
+                entity.interact(self.world_array)
+            else:
+                self.__remove(entity)
+
+            if entity.spawn_another:
+                self.__spawn(entity)
+                entity.spawn_another = False #after spawning another, make sure it doesnt again
+    
         self.__draw()
                     
 
@@ -125,29 +183,35 @@ class World:
                 row = random.randint(0, len(self.world_array) - 1)
                 col = random.randint(0, len(self.world_array[0]) - 1)
 
-                if (random.world_array[row][col] == None):
-                    random.world_array[row][col] = Asteroid()
+                if (self.world_array[row][col] == None):
+                    self.world_array[row][col] = Asteroid()
                     spawned = True
         
 
     def __remove(self, e: Entity):
-        for i in range(len(self.world_array)):
-            for entity in range(len(self.world_array[i])):
-                if entity == e: #
-                    self.world_array[i] = None
+        for row_index, row_data in enumerate(self.world_array): #enumerate lets me get the index but also the value in the 2d arary
+            for col_index, entity in enumerate(row_data):
+                if entity == e:
+                    self.world_array[row_index][col_index] = None
 
 
     def __draw(self):
-        #edit:
         clear()
-        for row in range(len(self.world_array)):
-            for entity in range(len(self.world_array[row])):
-                print(entity + " ")
-            print("\n")
+        #edit:
+        for row in self.world_array:
+            for entity in row:
+                if entity == None:
+                    print("⬛️", end=" ")
+                elif isinstance(entity, Food):
+                    print("🟩", end=" ")
+                elif isinstance(entity, Dinosaur):
+                    print("🟥", end=" ")
+                elif isinstance(entity, Asteroid):
+                    print("🟫", end=" ")
+            print()
+        time.sleep(1)
 
-    #def __tick():
-
-
+        clear() #it kept printing two of the 2d arrays but when i clear it here it works
 
 
 
@@ -155,8 +219,8 @@ class Dinosaur(Entity):
     
 
     def __init__(self):
-        self.health = 100
-        self.hunger = 100
+        self.health = random.randint(50, 80)
+        self.energy = random.randint(50, 80)
         super().__init__()
         
         random_num = random.randint(0, 1)
@@ -165,33 +229,73 @@ class Dinosaur(Entity):
         else:
             self.diet = "herbivore" 
 
-    def __eat(Food f):
+    def __eat(self, f):
         if ((f.food_type == "meat" and self.diet == "carnivore") or (f.food_type == "plant" and self.diet == "herbivore")):
-            if hunger < 100:
-                hunger += f.nutritional_value
+            if self.energy < 100:
+                self.energy += f.nutritional_value
+                self.health += f.nutritional_value // 2
             
-            if hunger > 100:
-                hunger = 100
+            if self.energy > 100:
+                self.energy = 100
 
             f.get_eaten()
 
         
-    def __take_damage(Asteroid a):
-        health -= a.size * 10
-        a.get_destroyed()
+    def __take_damage(self, asteroid):
+        self.health -= asteroid.size * 10
+        asteroid.get_destroyed()
 
-    def interact(Entity[][] arr)
-        if health <= 0 or hunger <= 0:
-            is_alive = False
+    def interact(self, arr):
+        surroundings = self._check_surroundings(arr)
 
-        #if theres enough hunger 
-        hunger -= 0.5
+
+        for row_index, row_data in enumerate(arr): #enumerate lets me get the index but also the value in the 2d arary
+            for col_index, entity in enumerate(row_data):
+                if entity == self:
+                    row = row_index
+                    col = col_index
+
+        free_spots = [s for s in surroundings if isinstance(s[0], Food)] #IF THERES FOOD!
+
+        if free_spots: #has stuff
+            choice = random.choice(free_spots)
+            direction = choice[1]
+            self.__eat(choice[0])
+
+            arr[row][col] = None
+            if direction == "N":
+                arr[row - 1][col] = self
+            elif direction == "E":
+                arr[row][col + 1] = self
+            elif direction == "S":
+                arr[row + 1][col] = self
+            elif direction == "W":
+                arr[row][col - 1] = self
+        else:
+            super().interact(arr) #if it cant eat, MOVE like the entity parent
+
+
+        
+
+        if self.health <= 0 or self.energy <= 0:
+            self.is_alive = False
+        else:
+            self.energy -= 0.5
+            self.health -= 0.2
+
+        if self.health > 75 and self.energy > 75:
+            self.spawn_another = True
+            self.energy -= 25
+            self.health -= 30
+            #nO THIS DOESNT WORK CAUSE THEY START WITH 100 HEALTH
+
+        #maybe add timer
+        
+        
         
 
 
 class Food(Entity):
-    food_type = ""
-    nutritional_value = 0
 
     def __init__(self):
         random_num1 = random.randint(0, 1)
@@ -201,21 +305,34 @@ class Food(Entity):
             self.food_type = "meat"
         
         self.nutritional_value = random.randint(5, 25)
+        self.__growth_timer = random.randint(5, 10)
         super().__init__()
 
     @property
     def nutritional_value(self):
-        return self.nutritional_value
+        return self._nutritional_value
     
     @property
     def food_type(self):
-        return self.food_type
+        return self._food_type
+    
+    @food_type.setter
+    def food_type(self, type):
+        self._food_type = type
+
+    @nutritional_value.setter
+    def nutritional_value(self, value):
+        self._nutritional_value = value
 
     def get_eaten(self):
-        self.is_alive(False)
+        self._is_alive = False
 
-    def interact(Entity[][] arr):
-        return
+    def interact(self, arr):
+        if self.__growth_timer > 0:
+            self.__growth_timer -= 1
+        else:
+            self.spawn_another = True
+            self.__growth_timer = random.randint(5, 10)
 
 
 
@@ -225,20 +342,39 @@ class Asteroid(Entity):
     def __init__(self):
         self.size = random.randint(1, 5)
         super().__init__()
-
-    def interact(Entity[][] arr):
-        nearby_array = check_surroundings()
-        for entity in nearby_array:
-            if (entity)
-
-    def get_destroyed():
-        is_alive = False
+        self.__spawn_timer = random.randint(1, 5)
+        self.__death_timer = 2
 
     @property
     def size(self):
-        return self.size
+        return self._size
+    
+    @size.setter
+    def size(self, size):
+        self._size = size
+
+    def interact(self, arr):
+        nearby_array = self._check_surroundings(arr)
+
+        if self.__spawn_timer > 0:
+            self.__spawn_timer -= 1
+        else:
+            self.spawn_another = True
+            self.__spawn_timer = random.randint(5, 10)
+
+        if self.__death_timer > 0:
+            self.__death_timer -= 1
+        else:
+            self.is_alive = False
+            self.__death_timer = 2
+
+    def get_destroyed(self):
+        self.is_alive = False
+
+  
     
     #def __land(Food f):
+    
 
     
 
