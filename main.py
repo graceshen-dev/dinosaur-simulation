@@ -32,29 +32,16 @@ class Entity:
         
         if row + 1 < len(arr):
             surroundings.append([arr[row + 1][col], "S"])
-
-            #if col + 1 < len(arr[0]):
-                #surroundings.append(arr[row + 1][col + 1])
-
-            #if col - 1 > 0:
-                #surroundings.append(arr[row + 1][col - 1])
         
         if col + 1 < len(arr[0]):
             surroundings.append([arr[row][col + 1], "E"])
 
-            #if row - 1 > 0:
-                #surroundings.append(arr[row - 1][col + 1])
-
         if row - 1 >= 0:
             surroundings.append([arr[row - 1][col], "N"])
-
-            #if col - 1 > 0:
-                #surroundings.append(arr[row - 1][col - 1])
 
         if col - 1 >= 0:
             surroundings.append([arr[row][col - 1], "W"])
         
-
         return surroundings
     
     def interact(self, arr):
@@ -95,7 +82,7 @@ class Entity:
 class World:
 
     def __init__(self):
-        self.asteroid_timer = random.randint(1, 3)
+        self.asteroid_timer = random.randint(1, 2)
         columns = 100
         rows = 100
         self.world_array = [[None for i in range(columns)] for j in range(rows)]
@@ -133,7 +120,8 @@ class World:
             self.asteroid_timer -= 1
         else:
             self.__asteroid_spawn(Asteroid())
-            self.asteroid_timer = random.randint(1, 5)
+            self.__asteroid_spawn(Asteroid())
+            self.asteroid_timer = random.randint(1, 2)
     
         self.__draw()
                     
@@ -173,6 +161,61 @@ class World:
                 self.world_array[row + 2][col] = Asteroid()
 
                 spawned = True
+            elif e.size == 4:
+                row = random.randint(0, len(self.world_array) - 4)
+                col = random.randint(0, len(self.world_array[0]) - 4)
+
+                self.world_array[row][col] = Asteroid()
+                self.world_array[row + 1][col] = Asteroid()
+                self.world_array[row + 1][col + 1] = Asteroid()
+                self.world_array[row][col + 1] = Asteroid()
+                self.world_array[row][col + 2] = Asteroid()
+                self.world_array[row + 1][col + 2] = Asteroid()
+                self.world_array[row + 2][col + 2] = Asteroid()
+                self.world_array[row + 2][col + 1] = Asteroid()
+                self.world_array[row + 2][col] = Asteroid()
+                self.world_array[row + 3][col] = Asteroid()
+                self.world_array[row + 3][col + 1] = Asteroid()
+                self.world_array[row + 3][col + 2] = Asteroid()
+                self.world_array[row + 3][col + 3] = Asteroid()
+                self.world_array[row][col + 3] = Asteroid()
+                self.world_array[row + 1][col + 3] = Asteroid()
+                self.world_array[row + 2][col + 3] = Asteroid()
+
+                spawned = True
+            elif e.size == 5:
+                row = random.randint(0, len(self.world_array) - 5)
+                col = random.randint(0, len(self.world_array[0]) - 5)
+
+                self.world_array[row][col] = Asteroid()
+                self.world_array[row + 1][col] = Asteroid()
+                self.world_array[row + 1][col + 1] = Asteroid()
+                self.world_array[row][col + 1] = Asteroid()
+                self.world_array[row][col + 2] = Asteroid()
+                self.world_array[row + 1][col + 2] = Asteroid()
+                self.world_array[row + 2][col + 2] = Asteroid()
+                self.world_array[row + 2][col + 1] = Asteroid()
+                self.world_array[row + 2][col] = Asteroid()
+                self.world_array[row + 3][col] = Asteroid()
+                self.world_array[row + 3][col + 1] = Asteroid()
+                self.world_array[row + 3][col + 2] = Asteroid()
+                self.world_array[row + 3][col + 3] = Asteroid()
+                self.world_array[row][col + 3] = Asteroid()
+                self.world_array[row + 1][col + 3] = Asteroid()
+                self.world_array[row + 2][col + 3] = Asteroid()
+                self.world_array[row][col + 4] = Asteroid()
+                self.world_array[row + 1][col + 4] = Asteroid()
+                self.world_array[row + 2][col + 4] = Asteroid()
+                self.world_array[row + 3][col + 4] = Asteroid()
+                self.world_array[row + 4][col + 4] = Asteroid()
+                self.world_array[row + 4][col] = Asteroid()
+                self.world_array[row + 4][col + 1] = Asteroid()
+                self.world_array[row + 4][col + 2] = Asteroid()
+                self.world_array[row + 4][col + 3] = Asteroid()
+                
+
+                spawned = True
+
 
 
     def __spawn(self, e: Entity):
@@ -224,7 +267,6 @@ class World:
         clear() #it kept printing two of the 2d arrays but when i clear it here it works
 
 
-
 class Dinosaur(Entity):
     
 
@@ -240,14 +282,15 @@ class Dinosaur(Entity):
             self.diet = "herbivore" 
 
     def __eat(self, f):
-        if self.energy < 100:
-            self.energy += f.nutritional_value
-            self.health += f.nutritional_value // 2
-            
-        if self.energy > 100:
-            self.energy = 100
+        if (f.food_type == "meat" and self.diet == "carnivore") or (f.food_type == "plant" and self.diet == "herbivore"):
+            if self.energy < 100:
+                self.energy += f.nutritional_value
+                self.health += f.nutritional_value // 2
+                
+            if self.energy > 100:
+                self.energy = 100
 
-        f.get_eaten()
+            f.get_eaten()
 
         
     def __take_damage(self, asteroid):
@@ -268,24 +311,20 @@ class Dinosaur(Entity):
 
         if free_spots: #has stuff
             choice = random.choice(free_spots)
-            if (choice[0].food_type == "meat" and self.diet == "carnivore") or (choice[0].food_type == "plant" and self.diet == "herbivore"):
-                direction = choice[1]
-                self.__eat(choice[0])
+            direction = choice[1]
+            self.__eat(choice[0])
 
-                arr[row][col] = None
-                if direction == "N":
-                    arr[row - 1][col] = self
-                elif direction == "E":
-                    arr[row][col + 1] = self
-                elif direction == "S":
-                    arr[row + 1][col] = self
-                elif direction == "W":
-                    arr[row][col - 1] = self
+            arr[row][col] = None
+            if direction == "N":
+                arr[row - 1][col] = self
+            elif direction == "E":
+                arr[row][col + 1] = self
+            elif direction == "S":
+                arr[row + 1][col] = self
+            elif direction == "W":
+                arr[row][col - 1] = self
         else:
             super().interact(arr) #if it cant eat, MOVE like the entity parent
-
-
-        
 
         if self.health <= 0 or self.energy <= 0:
             self.is_alive = False
@@ -297,13 +336,7 @@ class Dinosaur(Entity):
             self.spawn_another = True
             self.energy -= 25
             self.health -= 30
-            #nO THIS DOESNT WORK CAUSE THEY START WITH 100 HEALTH
-
-        #maybe add timer
-        
-        
-        
-
+    
 
 class Food(Entity):
 
@@ -344,15 +377,11 @@ class Food(Entity):
             self.spawn_another = True
             self.__growth_timer = random.randint(20, 30)
 
-
-
-
 class Asteroid(Entity):
 
     def __init__(self):
-        self.size = random.randint(1, 3)
+        self.size = random.randint(1, 5)
         super().__init__()
-        self.__spawn_timer = random.randint(1, 5)
         self.__death_timer = 2
 
     @property
@@ -364,14 +393,6 @@ class Asteroid(Entity):
         self._size = size
 
     def interact(self, arr):
-        nearby_array = self._check_surroundings(arr)
-
-        if self.__spawn_timer > 0:
-            self.__spawn_timer -= 1
-        else:
-            self.spawn_another = True
-            self.__spawn_timer = random.randint(5, 10)
-
         if self.__death_timer > 0:
             self.__death_timer -= 1
         else:
