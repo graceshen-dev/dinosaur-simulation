@@ -24,7 +24,7 @@ class Entity:
         row = 0
         col = 0
 
-        for row_index, row_data in enumerate(arr): #enumerate get the index but also the value in the 2d arary
+        for row_index, row_data in enumerate(arr): 
             for col_index, entity in enumerate(row_data):
                 if entity == self:
                     row = row_index
@@ -49,8 +49,7 @@ class Entity:
         row = 0
         col = 0
 
-        #copied from check surroundings
-        for row_index, row_data in enumerate(arr): #enumerate lets me get the index but also the value in the 2d arary
+        for row_index, row_data in enumerate(arr): 
             for col_index, entity in enumerate(row_data):
                 if entity == self:
                     row = row_index
@@ -83,17 +82,17 @@ class World:
 
     def __init__(self):
         self.asteroid_timer = random.randint(1, 2)
-        columns = 100
-        rows = 100
+        columns = 20
+        rows = 20
         self.world_array = [[None for i in range(columns)] for j in range(rows)]
 
-        for i in range(100):
+        for i in range(20):
             self.world_array[random.randint(0, rows - 5)][random.randint(0, columns - 3)] = Dinosaur()
         
-        for i in range(20):
+        for i in range(30):
             self.world_array[random.randint(0, rows - 1)][random.randint(0, columns - 1)] = Food()
         
-        for i in range(5):
+        for i in range(3):
             self.world_array[random.randint(0, rows - 1)][random.randint(0, columns - 1)] = Asteroid()
         #print(self.world_array) debugging
 
@@ -264,7 +263,7 @@ class World:
                     print("🟫", end=" ")
             print()
         time.sleep(0.25)
-        clear() #it kept printing two of the 2d arrays but when i clear it here it works
+        clear() 
 
 
 class Dinosaur(Entity):
@@ -293,9 +292,9 @@ class Dinosaur(Entity):
             f.get_eaten()
 
         
-    def __take_damage(self, asteroid):
+    '''def __take_damage(self, asteroid):
         self.health -= asteroid.size * 10
-        asteroid.get_destroyed()
+        asteroid.get_destroyed()'''
 
     def interact(self, arr):
         surroundings = self._check_surroundings(arr)
