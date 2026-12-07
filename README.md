@@ -2,7 +2,7 @@
 
 A terminal-based ecosystem simulation in Python. Dinosaurs roam a 20×20 grid, hunt for food, reproduce, and try to survive asteroid strikes.
 
-📄 **Read the full design here:** [Project Architectural Design](https://docs.google.com/document/d/14zqVwkGHZQ9sUMczCH6xIeMAsH00awu9hkvTYGvY72M/edit?usp=sharing)
+📄 **Read the full design here:** [Project Architectural Design](https://docs.google.com/document/d/1vqrTxkwh7BwYkoI-rnegSGBXbNx62ya2b45VlYoAYW0/edit?usp=sharing)
 
 ### How it works
 
